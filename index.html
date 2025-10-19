@@ -1,0 +1,622 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Top Up — Zona</title>
+    <style>
+      /* ====== Root / Theme ====== */
+      :root {
+        --bg: #0f1724;
+        --card-bg: linear-gradient(180deg, #0b1220 0%, #0f1522 100%);
+        --accent: #4f46e5;
+        --accent-2: #6d6bf6;
+        --muted: #9aa4b2;
+        --glass: rgba(255, 255, 255, 0.04);
+        --card-border: rgba(255, 255, 255, 0.04);
+        --radius: 14px;
+        --fw-medium: 600;
+        --text: #e6eef8;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: linear-gradient(180deg, #071024 0%, #0f1724 100%);
+        color: var(--text);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+          Roboto, "Helvetica Neue", Arial;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        padding: 40px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 36px;
+        align-items: center;
+      }
+
+      /* ====== Header + Cart ====== */
+      .topbar {
+        width: 100%;
+        max-width: 1200px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+      }
+      .title {
+        text-align: center;
+        flex: 1;
+      }
+      .title h1 {
+        margin: 0;
+        font-size: 20px;
+        letter-spacing: 1px;
+        color: var(--text);
+      }
+      .title p {
+        margin: 4px 0 0 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .cart {
+        position: relative;
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: var(--glass);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--card-border);
+      }
+      .cart .icon {
+        width: 22px;
+        height: 22px;
+        filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
+        opacity: 0.95;
+      }
+      .cart .count {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        background: var(--accent);
+        color: #fff;
+        width: 22px;
+        height: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        font-size: 12px;
+        box-shadow: 0 6px 18px rgba(79, 70, 229, 0.25);
+      }
+
+      /* ====== Grid of cards ====== */
+      .grid {
+        width: 100%;
+        max-width: 1200px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 28px;
+        align-items: start;
+      }
+
+      .card {
+        background: var(--card-bg);
+        border-radius: var(--radius);
+        padding: 14px;
+        border: 1px solid var(--card-border);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1),
+          box-shadow 0.25s;
+        cursor: default;
+        overflow: visible;
+      }
+      .card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 10px 30px rgba(9, 12, 20, 0.6),
+          0 3px 6px rgba(79, 70, 229, 0.06);
+      }
+
+      .thumb {
+        width: 100%;
+        height: 120px;
+        border-radius: 10px;
+        overflow: hidden;
+        position: relative;
+        border: 1px solid rgba(255, 255, 255, 0.03);
+        background: linear-gradient(
+          180deg,
+          rgba(80, 85, 140, 0.12),
+          rgba(10, 12, 18, 0.25)
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transform: scale(1);
+        transition: transform 0.4s ease;
+      }
+      .card:hover .thumb img {
+        transform: scale(1.03);
+      }
+
+      .label {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text);
+        text-align: center;
+        margin-top: 6px;
+      }
+      .sub {
+        font-size: 12px;
+        color: var(--muted);
+        text-align: center;
+        margin-top: 4px;
+      }
+
+      .actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 6px;
+        align-items: center;
+        justify-content: center;
+      }
+      .btn {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        color: var(--text);
+        padding: 8px 12px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        font-size: 13px;
+      }
+      .btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      }
+      .btn.primary {
+        background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        border: none;
+        color: white;
+        padding: 9px 14px;
+      }
+      .btn.primary:hover {
+        transform: translateY(-4px) scale(1.01);
+        box-shadow: 0 14px 40px rgba(79, 70, 229, 0.18);
+      }
+
+      /* ====== Flying clone animation ====== */
+      .fly-clone {
+        position: fixed;
+        z-index: 9999;
+        transition: transform 0.9s cubic-bezier(0.2, 0.9, 0.3, 1),
+          opacity 0.5s ease;
+        pointer-events: none;
+        width: 100px;
+        height: 70px;
+        border-radius: 8px;
+        overflow: hidden;
+        transform-origin: center;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      }
+      .hidden {
+        display: none;
+      }
+
+      /* ====== Modal order ====== */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9998;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+      }
+      .modal-backdrop.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .modal {
+        width: 100%;
+        max-width: 560px;
+        background: linear-gradient(180deg, #0f1724 0%, #0b1220 100%);
+        border-radius: 14px;
+        padding: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        box-shadow: 0 20px 50px rgba(2, 6, 23, 0.7);
+        color: var(--text);
+      }
+      .modal h3 {
+        margin: 0 0 8px 0;
+        font-size: 18px;
+      }
+      .modal p {
+        font-size: 13px;
+        color: var(--muted);
+        margin: 0 0 12px 0;
+      }
+
+      .modal form {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .modal input,
+      .modal textarea {
+        background: #071025;
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        color: var(--text);
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 14px;
+        outline: none;
+      }
+      .modal .row {
+        display: flex;
+        gap: 8px;
+      }
+      .modal .row .col {
+        flex: 1;
+      }
+
+      .close-x {
+        position: absolute;
+        top: 14px;
+        right: 18px;
+        background: transparent;
+        border: 0;
+        color: var(--muted);
+        cursor: pointer;
+      }
+
+      /* ====== Responsive tweaks ====== */
+      @media (max-width: 720px) {
+        .thumb {
+          height: 110px;
+        }
+        .topbar {
+          flex-direction: column;
+          gap: 12px;
+          align-items: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Top row: title + cart -->
+    <div class="topbar">
+      <div style="width: 48px"></div>
+      <!-- spacer -->
+      <div class="title">
+        <h1>TOP UP VALORANT GLOBAL</h1>
+        <p>Instant delivery — pilih region lalu Top Up</p>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 10px">
+        <div class="cart" id="cart">
+          <!-- simple cart svg -->
+          <svg
+            class="icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M3 3h2l.4 2M7 13h10l4-8H5.4"
+              stroke="#cfe0ff"
+              stroke-width="1.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle cx="10" cy="20" r="1.5" fill="#cfe0ff" />
+            <circle cx="18" cy="20" r="1.5" fill="#cfe0ff" />
+          </svg>
+          <div class="count" id="cartCount">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grid of cards -->
+    <div class="grid" id="grid">
+      <!-- We'll create a few sample cards. Replace image src with your assets -->
+      <!-- Card template:
+         data-title: title shown in modal
+         data-img: image src to clone while flying
+         data-region: region badge
+         data-price: price label
+    -->
+      <div
+        class="card"
+        data-title="Valorant Points (CAM)"
+        data-img="https://via.placeholder.com/400x240?text=CAM"
+        data-price="IDR 50.000"
+      >
+        <div class="thumb">
+          <img src="https://via.placeholder.com/400x240?text=CAM" alt="CAM" />
+        </div>
+        <div class="label">VALORANT POINTS (CAM)</div>
+        <div class="sub">Instant</div>
+        <div class="actions">
+          <button class="btn" onclick="showDetails(this)">Details</button>
+          <button class="btn primary" onclick="addToCart(this)">Top Up</button>
+        </div>
+      </div>
+
+      <div
+        class="card"
+        data-title="Valorant Points (THAI)"
+        data-img="https://via.placeholder.com/400x240?text=THAI"
+        data-price="IDR 55.000"
+      >
+        <div class="thumb">
+          <img src="https://via.placeholder.com/400x240?text=THAI" alt="THAI" />
+        </div>
+        <div class="label">VALORANT POINTS (THAI)</div>
+        <div class="sub">Instant</div>
+        <div class="actions">
+          <button class="btn" onclick="showDetails(this)">Details</button>
+          <button class="btn primary" onclick="addToCart(this)">Top Up</button>
+        </div>
+      </div>
+
+      <div
+        class="card"
+        data-title="Valorant Points (SGP)"
+        data-img="https://via.placeholder.com/400x240?text=SGP"
+        data-price="IDR 60.000"
+      >
+        <div class="thumb">
+          <img src="https://via.placeholder.com/400x240?text=SGP" alt="SGP" />
+        </div>
+        <div class="label">VALORANT POINTS (SGP)</div>
+        <div class="sub">Instant</div>
+        <div class="actions">
+          <button class="btn" onclick="showDetails(this)">Details</button>
+          <button class="btn primary" onclick="addToCart(this)">Top Up</button>
+        </div>
+      </div>
+
+      <div
+        class="card"
+        data-title="Valorant Points (MY)"
+        data-img="https://via.placeholder.com/400x240?text=MY"
+        data-price="IDR 57.000"
+      >
+        <div class="thumb">
+          <img src="https://via.placeholder.com/400x240?text=MY" alt="MY" />
+        </div>
+        <div class="label">VALORANT POINTS (MY)</div>
+        <div class="sub">Instant</div>
+        <div class="actions">
+          <button class="btn" onclick="showDetails(this)">Details</button>
+          <button class="btn primary" onclick="addToCart(this)">Top Up</button>
+        </div>
+      </div>
+
+      <div
+        class="card"
+        data-title="Valorant Points (PH)"
+        data-img="https://via.placeholder.com/400x240?text=PH"
+        data-price="IDR 58.000"
+      >
+        <div class="thumb">
+          <img src="https://via.placeholder.com/400x240?text=PH" alt="PH" />
+        </div>
+        <div class="label">VALORANT POINTS (PH)</div>
+        <div class="sub">Instant</div>
+        <div class="actions">
+          <button class="btn" onclick="showDetails(this)">Details</button>
+          <button class="btn primary" onclick="addToCart(this)">Top Up</button>
+        </div>
+      </div>
+
+      <!-- add more cards as needed... -->
+    </div>
+
+    <!-- Flying clone (created dynamically, placeholder here) -->
+    <div id="flyContainer"></div>
+
+    <!-- Modal -->
+    <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+      <div
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalTitle"
+      >
+        <button class="close-x" onclick="closeModal()" aria-label="Close">
+          ✕
+        </button>
+        <h3 id="modalTitle">Order</h3>
+        <p id="modalSub">Isi detail top up untuk lanjut</p>
+
+        <!-- Form -> default action to Formsubmit (serverless). Replace email address -->
+        <form
+          id="orderForm"
+          action="https://formsubmit.co/zonaeldorado@gmail.com"
+          method="POST"
+        >
+          <input type="hidden" name="_subject" value="Order Top Up - Zona" />
+          <input type="hidden" name="product" id="productField" value="" />
+          <div class="row">
+            <div class="col">
+              <input type="text" name="name" placeholder="Nama" required />
+            </div>
+            <div class="col">
+              <input type="email" name="email" placeholder="Email" required />
+            </div>
+          </div>
+          <input name="ign" placeholder="IGN / Riot ID (contoh: Zeno#1234)" />
+          <textarea
+            name="note"
+            placeholder="Catatan (mis. jumlah VP, region, dsb.)"
+          ></textarea>
+          <div
+            style="
+              display: flex;
+              gap: 8px;
+              justify-content: flex-end;
+              margin-top: 8px;
+            "
+          >
+            <button type="button" class="btn" onclick="closeModal()">
+              Batal
+            </button>
+            <button type="submit" class="btn primary">Kirim Order</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      /* ====== Helper utils ====== */
+      const cartCountEl = document.getElementById("cartCount");
+      const cartIcon = document.getElementById("cart");
+      let cartCount = 0;
+
+      // get absolute position of element center
+      function getCenterPosition(el) {
+        const r = el.getBoundingClientRect();
+        return {
+          x: r.left + r.width / 2,
+          y: r.top + r.height / 2,
+          w: r.width,
+          h: r.height,
+        };
+      }
+
+      /* ====== Add to cart (flying animation + modal) ====== */
+      function addToCart(btn) {
+        // find card element
+        const card = btn.closest(".card");
+        const img = card.querySelector(".thumb img");
+        const imgSrc = card.dataset.img || img.src;
+        const title =
+          card.dataset.title || card.querySelector(".label").innerText;
+        const price = card.dataset.price || "";
+
+        // create clone element to fly
+        const clone = document.createElement("div");
+        clone.className = "fly-clone";
+        clone.style.width = "120px";
+        clone.style.height = "80px";
+        clone.innerHTML =
+          '<img src="' +
+          imgSrc +
+          '" style="width:100%;height:100%;object-fit:cover;display:block;" alt="" />';
+        document.body.appendChild(clone);
+
+        // start position = card center
+        const start = getCenterPosition(img);
+        clone.style.left = start.x - 60 + "px";
+        clone.style.top = start.y - 40 + "px";
+        clone.style.opacity = "1";
+        clone.style.transform = "translate(0,0) scale(1)";
+
+        // target position = cart center
+        const target = getCenterPosition(cartIcon);
+        // small delay so user sees it
+        requestAnimationFrame(() => {
+          // compute translate delta
+          const dx = target.x - start.x;
+          const dy = target.y - start.y;
+          // animate by setting transform
+          clone.style.transition =
+            "transform 0.85s cubic-bezier(.2,.9,.3,1), opacity 0.4s ease";
+          clone.style.transform = `translate(${dx}px, ${dy}px) scale(0.25) rotate(10deg)`;
+          clone.style.opacity = "0.9";
+        });
+
+        // when animation done -> remove clone and increment cart
+        setTimeout(() => {
+          clone.style.opacity = "0";
+          clone.remove();
+          cartCount++;
+          cartCountEl.innerText = cartCount;
+          // optional: small bounce on cart
+          cartIcon.animate(
+            [
+              { transform: "translateY(0)" },
+              { transform: "translateY(-8px)" },
+              { transform: "translateY(0)" },
+            ],
+            { duration: 300, easing: "cubic-bezier(.2,.9,.3,1)" }
+          );
+
+          // open modal order pre-filled
+          openModalWithProduct(
+            title + " " + (price ? "(" + price + ")" : ""),
+            imgSrc
+          );
+        }, 900);
+      }
+
+      /* ====== Modal logic ====== */
+      const modalBackdrop = document.getElementById("modalBackdrop");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalSub = document.getElementById("modalSub");
+      const productField = document.getElementById("productField");
+
+      function openModalWithProduct(title, img) {
+        modalTitle.innerText = "Order: " + title;
+        modalSub.innerText =
+          "Lengkapi data order, lalu kirim. Kami akan follow up via email.";
+        productField.value = title;
+        modalBackdrop.classList.add("show");
+        modalBackdrop.setAttribute("aria-hidden", "false");
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove("show");
+        modalBackdrop.setAttribute("aria-hidden", "true");
+      }
+
+      // details button -> open modal with details
+      function showDetails(btn) {
+        const card = btn.closest(".card");
+        const title =
+          card.dataset.title || card.querySelector(".label").innerText;
+        const price = card.dataset.price || "";
+        openModalWithProduct(
+          title + " " + (price ? "(" + price + ")" : ""),
+          card.dataset.img || card.querySelector(".thumb img").src
+        );
+      }
+
+      // close modal on backdrop click (if user clicks outside modal)
+      modalBackdrop.addEventListener("click", (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      // Optional: handle form submit to show a small success then close modal
+      const orderForm = document.getElementById("orderForm");
+      orderForm.addEventListener("submit", function (e) {
+        // You can let Formsubmit handle the POST (default).
+        // If you want to show success message first and prevent default, do:
+        // e.preventDefault();
+        // ... show custom success ...
+        // For now we'll allow default post (redirect to Formsubmit thank-you).
+        // If you prefer AJAX submit, I can add it.
+      });
+    </script>
+  </body>
+</html>
